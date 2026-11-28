@@ -104,6 +104,16 @@ def make_id(day_id, title, body):
 GENERIC_TITLES = {"pokémon", "pokemon", "the pokémon company", "nintendo", "nintendo direct", "pokémon presents"}
 
 
+# Tournament coverage (e.g. "Pokémon Regional Championships") is headed by the
+# event, not the game. These are posted when the text names a followed game,
+# such as "...TCG, GO and Pokémon Champions" on a stream day.
+EVENT_TITLE = re.compile(
+    r"\b(?:regional|international|world|special event|championship series|play! pok[eé]mon|vgc)\b"
+    r"|\bchampionships?\b",
+    re.IGNORECASE,
+)
+
+
 def match_game(item):
     """Return the game an item is about, or None.
 
@@ -113,7 +123,7 @@ def match_game(item):
     for game in GAMES:
         if game["pattern"].search(item["title"]):
             return game
-    if item["title"].strip().lower() in GENERIC_TITLES:
+    if item["title"].strip().lower() in GENERIC_TITLES or EVENT_TITLE.search(item["title"]):
         for game in GAMES:
             if game["pattern"].search(item["body"]):
                 return game
